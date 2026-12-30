@@ -379,7 +379,7 @@ function trialCheck(){if(localStorage.phone&&trialLeft()<=0&&credits<=0){
 alert('⏰ ৩ দিনের ফ্রি ট্রায়াল শেষ বন্ধু!\nচালাইতে হইলে ক্রেডিট কিনো।');go('pay');return false;}return true;}
 function refresh(){credit.textContent=bn(credits);editCount.textContent=bn(edits);scanCount.textContent=bn(scans);
 modeName.textContent=document.body.classList.contains('light')?'লাইট ☀️':'ডার্ক 🌙';
-payNumber.textContent=localStorage.payNumber||'01XXXXXXXXX';
+payNumber.textContent=localStorage.payNumber||'01828193105';
 if(localStorage.name){userName.textContent=localStorage.name;
 let u=users.find(x=>x.phone==localStorage.phone);
 userPhone.textContent=(u?u.gmail+' • ':'')+(localStorage.phone||'');
