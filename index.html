@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mahi Lab</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:radial-gradient(circle at top,#241a00,#0f0f14 55%);color:#fff;text-align:center;padding:18px 14px 86px;min-height:100vh}
+body.light{background:#f4f1ea;color:#181818}
+body.light .tool,body.light .menu,body.light .upload,body.light .row,body.light .box,body.light .card,body.light .stat div{background:#fff;color:#181818}
+body.light nav{background:#fffffff2}body.light input,body.light select{color:#181818}
+body.light .chip{background:#e7e2d8;color:#181818}
+.screen{display:none;max-width:560px;margin:auto}.active{display:block}
+.logo{width:128px;height:128px;border-radius:50%;object-fit:cover;box-shadow:0 0 42px #ff980088;border:3px solid #ffb30055}
+h1{margin:8px 0 2px;font-size:34px}h1 span{color:#ffb300}
+.tag{color:#999;letter-spacing:2px;font-size:12px}
+.big{display:block;width:94%;margin:16px auto;padding:27px 10px;border:0;border-radius:22px;font-size:24px;font-weight:bold;color:#fff;box-shadow:0 10px 24px #0009}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.back{width:42px;height:42px;border-radius:50%;border:0;background:#8883;color:inherit;font-size:20px}
+.head h2{margin:0;font-size:22px}
+.upload{display:block;background:#1c1c26;border:2px dashed #555;border-radius:18px;padding:24px 10px;font-size:18px;margin:10px 0}
+input[type=file]{display:none}
+#photo,.page{width:100%;border-radius:16px;margin-top:12px}#photo{display:none}
+.chip{display:inline-block;background:#26262f;padding:9px 13px;border-radius:20px;margin:10px 3px 0}
+.row{display:flex;gap:8px;align-items:center;background:#1c1c26;border-radius:28px;padding:6px;margin-top:14px}
+.row input{flex:1;background:none;border:0;color:#fff;font-size:16px;outline:0;min-width:0}
+.round{width:44px;height:44px;flex:none;border-radius:50%;border:0;font-size:20px;background:#8884;color:inherit}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.tool{background:#1c1c26;border-radius:16px;padding:16px 2px;font-size:12px}
+.tool div{font-size:29px;margin-bottom:6px}
+.act{width:100%;padding:16px;border:0;border-radius:16px;color:#fff;font-size:18px;font-weight:bold;margin-top:10px}
+.menu{background:#1c1c26;border-radius:16px;margin:8px 0;padding:17px;font-size:17px;text-align:left}
+.card{background:linear-gradient(160deg,#26262f,#17171f);border:1px solid #ffb30044;border-radius:22px;padding:24px 14px;box-shadow:0 12px 28px #0008;margin:12px 0}
+.dev{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #ffb300;box-shadow:0 0 30px #ff980077}
+.copy{color:#888;font-size:13px;line-height:1.7;margin-top:22px}.copy b{color:#ffb300}
+nav{position:fixed;left:0;right:0;bottom:0;background:#17171fee;display:flex;padding:10px 0 14px;border-top:1px solid #8884}
+nav div{flex:1;font-size:13px}nav b{display:block;font-size:22px}
+.msg{color:#e6a800;min-height:22px}
+.box{text-align:left;background:#1c1c26;border-radius:14px;padding:14px;white-space:pre-wrap;display:none;margin-top:12px}
+.field{width:100%;padding:15px;border-radius:14px;border:1px solid #8885;background:#8882;color:#fff;font-size:16px;margin:7px 0}
+.pack{border:2px solid #8884;border-radius:18px;padding:18px;margin:10px 0;text-align:left}
+.pack.sel{border-color:#ffb300;background:#ffb30018}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat div{background:#1c1c26;border-radius:16px;padding:18px}
+.stat b{font-size:26px;color:#ffb300;display:block}
+.small{padding:9px 14px;border:0;border-radius:12px;color:#fff;font-weight:bold;margin:4px}
+.switch{float:right;background:#ffb300;color:#000;border:0;border-radius:20px;padding:6px 14px;font-weight:bold}
+.badge{display:inline-block;background:#2e7d32;color:#fff;border-radius:20px;padding:5px 13px;font-size:14px;margin:3px}
+canvas.out{width:100%;border-radius:14px;margin-top:12px;background:#fff}
+#qrBox{background:#fff;padding:16px;border-radius:16px;display:none;margin:14px auto;width:fit-content}
+</style></head><body>
+
+<div id="home" class="screen active">
+<img class="logo" src="icon.png" onclick="secretTap()" onerror="this.outerHTML='<div class=logo onclick=secretTap() style=&quot;background:radial-gradient(circle,#3a2a00,#111);display:flex;align-items:center;justify-content:center;font-size:58px;color:#ffb300;font-weight:900;margin:auto&quot;>M</div>'">
+<h1>Mahi <span>Lab</span></h1><div class="tag">EXPLORE • EXPERIMENT • CREATE</div>
+<p id="trialBadge"></p>
+<div style="background:#d50000;border-radius:12px;padding:10px;margin:10px 0;overflow:hidden;color:#fff">
+<marquee id="ticker" style="font-weight:bold">📢 Mahi Lab এ স্বাগতম • ৩ দিনের ফ্রি ট্রায়াল চলতেছে • পাসপোর্ট ছবি, স্ক্যান, PDF সব এক অ্যাপে • Developer: বেলাল হোছাইন সাকিব</marquee>
+</div>
+<button class="big" style="background:linear-gradient(135deg,#d50000,#ff6f00)" onclick="go('lab')">🎨 ১. ফটো ল্যাব</button>
+<button class="big" style="background:linear-gradient(135deg,#1565c0,#00acc1)" onclick="go('scan')">📄 ২. ডকুমেন্ট স্ক্যানার</button>
+<button class="big" style="background:linear-gradient(135deg,#6a1b9a,#ad1457)" onclick="go('tools')">🧰 ৩. সব সেবা</button>
+<div class="copy">© ২০২৭ <b>Mahi Lab and Studio</b><br>সর্বস্বত্ব সংরক্ষিত • Developer: <b>বেলাল হোছাইন সাকিব</b><br>কক্সবাজার, বাংলাদেশ</div>
+</div>
+
+<div id="lab" class="screen">
+<div class="head"><button class="back" onclick="go('home')">←</button><h2>🎨 ফটো ল্যাব</h2></div>
+<label class="upload" for="file">🖼️<br>ছবি বাছাই করো</label>
+<input type="file" id="file" accept="image/*"><img id="photo">
+<div>
+<span class="chip" onclick="setP('ঝকঝকে')">✨ ঝকঝকে</span>
+<span class="chip" onclick="setP('সাদা কালো')">🖤 সাদা কালো</span>
+<span class="chip" onclick="setP('কার্টুন')">🎨 কার্টুন</span>
+<span class="chip" onclick="setP('উষ্ণ')">🌅 উষ্ণ</span>
+<span class="chip" onclick="setP('ঠান্ডা')">❄️ ঠান্ডা</span>
+<span class="chip" onclick="setP('ঝাপসা')">🌫️ ঝাপসা</span>
+<span class="chip" onclick="setP('উল্টা')">🔄 উল্টা রং</span>
+</div><p class="msg" id="msg"></p>
+<div class="row"><button class="round" onclick="file.click()">+</button>
+<input id="prompt" placeholder="কি এডিট চাও লিখো...">
+<button class="round" style="background:#d50000;color:#fff" onclick="edit()">➤</button></div>
+<button class="act" style="background:#2e7d32" onclick="savePhoto()">⬇️ এডিট করা ছবি ডাউনলোড করো</button>
+<button class="act" style="background:#ef6c00" onclick="compress()">🗜️ ছবি ছোট কইরা ডাউনলোড করো</button>
+</div>
+
+<div id="scan" class="screen">
+<div class="head"><button class="back" onclick="go('home')">←</button><h2>📄 ডকুমেন্ট স্ক্যানার</h2></div>
+<div class="grid">
+<div class="tool" onclick="docs.click()"><div>📷</div>Smart Scan</div>
+<div class="tool" onclick="makePDF()"><div>📑</div>PDF Tools</div>
+<div class="tool" onclick="docs.click()"><div>🖼️</div>Import Images</div>
+<div class="tool" onclick="docs.click()"><div>📁</div>Import Files</div>
+<div class="tool" onclick="go('idcard')"><div>🪪</div>ID Cards</div>
+<div class="tool" onclick="ocrFile.click()"><div>🔤</div>Extract Text</div>
+<div class="tool" onclick="go('solver')"><div>🤖</div>Solver AI</div>
+<div class="tool" onclick="go('tools')"><div>⋯</div>All</div>
+</div>
+<label class="upload" for="docs">📄<br>কাগজের ছবি দাও<br><small>একসাথে অনেক পেজও দেওয়া যাইবো</small></label>
+<input type="file" id="docs" accept="image/*" multiple>
+<input type="file" id="ocrFile" accept="image/*">
+<div id="pages"></div><p class="msg" id="smsg"></p><div class="box" id="ocr"></div>
+<button class="act" style="background:#00acc1" onclick="makePDF()">📑 PDF বানাইয়া ডাউনলোড করো</button>
+</div>
+
+<div id="tools" class="screen">
+<div class="head"><button class="back" onclick="go('home')">←</button><h2>🧰 সব সেবা</h2></div>
+<div class="grid">
+<div class="tool" onclick="go('passport')"><div>🛂</div>পাসপোর্ট ছবি</div>
+<div class="tool" onclick="go('poster')"><div>🖼️</div>ছবিতে লেখা</div>
+<div class="tool" onclick="go('qr')"><div>🔳</div>QR কোড</div>
+<div class="tool" onclick="go('invoice')"><div>🧾</div>ক্যাশ মেমো</div>
+<div class="tool" onclick="go('cv')"><div>📝</div>CV বানানো</div>
+<div class="tool" onclick="go('vcard')"><div>💼</div>ভিজিটিং কার্ড</div>
+<div class="tool" onclick="go('age')"><div>🎂</div>বয়স হিসাব</div>
+<div class="tool" onclick="go('unit')"><div>📐</div>একক বদল</div>
+<div class="tool" onclick="go('bmi')"><div>⚖️</div>BMI হিসাব</div>
+<div class="tool" onclick="go('links')"><div>🔗</div>দরকারি লিংক</div>
+<div class="tool" onclick="go('notice')"><div>📢</div>চলমান আবেদন</div>
+<div class="tool" onclick="go('notice')"><div>📰</div>বিজ্ঞাপন</div>
+<div class="tool" onclick="go('lab')"><div>🎨</div>ফটো ল্যাব</div>
+<div class="tool" onclick="go('scan')"><div>📷</div>স্ক্যানার</div>
+<div class="tool" onclick="go('idcard')"><div>🪪</div>ID Cards</div>
+<div class="tool" onclick="go('solver')"><div>🤖</div>Solver AI</div>
+</div>
+</div>
+
+<div id="passport" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>🛂 পাসপোর্ট ছবি</h2></div>
+<label class="upload" for="passFile">📸 মুখের পরিষ্কার ছবি দাও</label>
+<input type="file" id="passFile" accept="image/*">
+<canvas id="passCanvas" class="out" width="1200" height="800" style="display:none"></canvas>
+<p class="msg" id="passMsg"></p>
+<button class="act" style="background:#1565c0" onclick="dlCanvas('passCanvas','MahiLab-Passport.jpg')">⬇️ ৮ কপির পেজ ডাউনলোড করো</button>
+</div>
+
+<div id="poster" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>🖼️ ছবিতে লেখা</h2></div>
+<label class="upload" for="posterFile">🖼️ ছবি দাও</label>
+<input type="file" id="posterFile" accept="image/*">
+<input class="field" id="posterText" placeholder="ছবির উপরে কি লিখবা?">
+<button class="act" style="background:#ad1457" onclick="makePoster()">✍️ লেখা বসাও</button>
+<canvas id="posterCanvas" class="out" style="display:none"></canvas>
+<button class="act" style="background:#2e7d32" onclick="dlCanvas('posterCanvas','MahiLab-Poster.jpg')">⬇️ ডাউনলোড করো</button>
+</div>
+
+<div id="qr" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>🔳 QR কোড বানানো</h2></div>
+<input class="field" id="qrText" placeholder="মোবাইল নম্বর, লিংক বা লেখা দাও">
+<button class="act" style="background:#37474f" onclick="makeQR()">🔳 QR বানাও</button>
+<div id="qrBox"></div><p class="msg" id="qrMsg"></p>
+</div>
+
+<div id="invoice" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>🧾 ক্যাশ মেমো</h2></div>
+<input class="field" id="shopName" placeholder="দোকানের নাম">
+<input class="field" id="custName" placeholder="ক্রেতার নাম">
+<input class="field" id="items" placeholder="পণ্য, যেমন: চাল ৫ কেজি, তেল ১ লিটার">
+<input class="field" id="total" placeholder="মোট টাকা" inputmode="numeric">
+<button class="act" style="background:#ef6c00" onclick="makeInvoice()">🧾 মেমো বানাও</button>
+<canvas id="invCanvas" class="out" width="800" height="1000" style="display:none"></canvas>
+<button class="act" style="background:#2e7d32" onclick="dlCanvas('invCanvas','MahiLab-Memo.jpg')">⬇️ ডাউনলোড করো</button>
+</div>
+
+<div id="cv" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>📝 CV বানানো</h2></div>
+<input class="field" id="cvName" placeholder="তোমার নাম">
+<input class="field" id="cvPhone" placeholder="মোবাইল নম্বর">
+<input class="field" id="cvEdu" placeholder="শিক্ষা, যেমন: HSC পাস">
+<input class="field" id="cvSkill" placeholder="দক্ষতা, যেমন: কম্পিউটার, ড্রাইভিং">
+<input class="field" id="cvAddr" placeholder="ঠিকানা">
+<button class="act" style="background:#4527a0" onclick="makeCV()">📝 CV বানাও</button>
+<canvas id="cvCanvas" class="out" width="800" height="1100" style="display:none"></canvas>
+<button class="act" style="background:#2e7d32" onclick="dlCanvas('cvCanvas','MahiLab-CV.jpg')">⬇️ ডাউনলোড করো</button>
+</div>
+
+<div id="vcard" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>💼 ভিজিটিং কার্ড</h2></div>
+<input class="field" id="vcName" placeholder="নাম">
+<input class="field" id="vcJob" placeholder="পেশা / দোকানের নাম">
+<input class="field" id="vcPhone" placeholder="মোবাইল নম্বর">
+<button class="act" style="background:#00695c" onclick="makeVCard()">💼 কার্ড বানাও</button>
+<canvas id="vcCanvas" class="out" width="1000" height="560" style="display:none"></canvas>
+<button class="act" style="background:#2e7d32" onclick="dlCanvas('vcCanvas','MahiLab-Card.jpg')">⬇️ ডাউনলোড করো</button>
+</div>
+
+<div id="age" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>🎂 বয়স হিসাব</h2></div>
+<p>জন্ম তারিখ দাও</p>
+<input class="field" id="dob" type="date">
+<button class="act" style="background:#c2185b" onclick="calcAge()">🎂 বয়স বাইর করো</button>
+<div class="box" id="ageOut"></div>
+</div>
+
+<div id="unit" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>📐 একক বদলানো</h2></div>
+<input class="field" id="unitVal" placeholder="সংখ্যা দাও" inputmode="decimal">
+<select class="field" id="unitType">
+<option value="shotok">শতক → বর্গফুট</option>
+<option value="katha">কাঠা → শতক</option>
+<option value="kg">কেজি → গ্রাম</option>
+<option value="km">কিলোমিটার → মিটার</option>
+<option value="inch">ইঞ্চি → সেন্টিমিটার</option>
+<option value="acre">একর → শতক</option>
+<option value="mile">মাইল → কিলোমিটার</option>
+</select>
+<button class="act" style="background:#00838f" onclick="calcUnit()">📐 হিসাব করো</button>
+<div class="box" id="unitOut"></div>
+</div>
+
+<div id="bmi" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>⚖️ BMI হিসাব</h2></div>
+<input class="field" id="bmiWeight" placeholder="ওজন, কেজিতে, যেমন 65" inputmode="decimal">
+<input class="field" id="bmiHeight" placeholder="উচ্চতা, ফুটে, যেমন 5.6" inputmode="decimal">
+<button class="act" style="background:#00897b" onclick="calcBMI()">⚖️ BMI বাইর করো</button>
+<div class="box" id="bmiOut"></div>
+<p style="color:#999;font-size:14px">১৮.৫ এর নিচে কম ওজন, ১৮.৫-২৪.৯ ঠিক আছে, ২৫-২৯.৯ বেশি, ৩০ এর উপরে স্থূল</p>
+</div>
+
+<div id="links" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>🔗 দরকারি লিংক</h2></div>
+<div class="menu" onclick="openLink('https://services.nidw.gov.bd')">🪪 জাতীয় পরিচয়পত্র, NID সেবা</div>
+<div class="menu" onclick="openLink('https://www.epassport.gov.bd')">🛂 ই-পাসপোর্ট আবেদন</div>
+<div class="menu" onclick="openLink('https://bdris.gov.bd')">👶 জন্ম নিবন্ধন যাচাই</div>
+<div class="menu" onclick="openLink('https://teletalk.com.bd')">💼 সরকারি চাকরির আবেদন, টেলিটক</div>
+<div class="menu" onclick="openLink('https://www.bpsc.gov.bd')">🏛️ বিসিএস ও সরকারি নিয়োগ, BPSC</div>
+<div class="menu" onclick="openLink('https://dghs.gov.bd')">🏥 স্বাস্থ্য অধিদপ্তর</div>
+<div class="menu" onclick="openLink('https://www.bb.org.bd')">🏦 বাংলাদেশ ব্যাংক</div>
+<div class="menu" onclick="openLink('https://999.gov.bd')">🚨 জরুরি সেবা ৯৯৯</div>
+</div>
+
+<div id="notice" class="screen">
+<div class="head"><button class="back" onclick="go('tools')">←</button><h2>📢 চলমান আবেদন ও বিজ্ঞাপন</h2></div>
+<div id="noticeList"></div>
+</div>
+
+<div id="idcard" class="screen">
+<div class="head"><button class="back" onclick="go('scan')">←</button><h2>🪪 ID Cards</h2></div>
+<label class="upload" for="front">🪪 কার্ডের সামনের ছবি দাও</label>
+<input type="file" id="front" accept="image/*">
+<label class="upload" for="backImg">🪪 কার্ডের পেছনের ছবি দাও</label>
+<input type="file" id="backImg" accept="image/*">
+<div id="idPages"></div><p class="msg" id="imsg"></p>
+<button class="act" style="background:#6a1b9a" onclick="idPDF()">📑 দুই পাশ এক পেজে PDF করো</button>
+</div>
+
+<div id="solver" class="screen">
+<div class="head"><button class="back" onclick="go('scan')">←</button><h2>🤖 Solver AI</h2></div>
+<p>অংক লিখো, যেমন 25*4+10 অথবা 144 এর বর্গমূল</p>
+<div class="row"><input id="math" placeholder="অংকটা লিখো...">
+<button class="round" style="background:#1565c0;color:#fff" onclick="solve()">➤</button></div>
+<div class="box" id="answer"></div>
+</div>
+
+<div id="me" class="screen">
+<div class="head"><button class="back" onclick="go('home')">←</button><h2>👤 আমার অ্যাকাউন্ট</h2></div>
+<div class="card">
+<div style="width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#3a2a00,#111);display:flex;align-items:center;justify-content:center;font-size:42px;color:#ffb300;font-weight:900;margin:auto">M</div>
+<h2 id="userName" style="margin:12px 0 4px">অতিথি ব্যবহারকারী</h2>
+<p id="userPhone" style="color:#999;margin:0">লগইন করলে তোমার কাজ সেভ থাকবো</p>
+<p id="trialInfo"></p>
+<p style="color:#e6a800;font-size:19px">🪙 ক্রেডিট: <span id="credit">১০</span></p>
+</div>
+<div class="menu" onclick="go('login')">🔐 লগইন / নতুন গ্রাহক অ্যাকাউন্ট</div>
+<div class="menu" onclick="go('lab')">🎨 আমার এডিট করা ছবি: <b id="editCount">০</b>টা</div>
+<div class="menu" onclick="go('scan')">📄 আমার স্ক্যান করা পেজ: <b id="scanCount">০</b>টা</div>
+<div class="menu" onclick="go('pay')">💳 ক্রেডিট কিনুন, বিকাশ / নগদ</div>
+<div class="menu" onclick="go('orders')">🧾 আমার পেমেন্টের হিসাব</div>
+<div class="menu" onclick="go('settings')">⚙️ সেটিংস</div>
+<div class="card">
+<img class="dev" src="sakib.png" onerror="this.outerHTML='<div class=dev style=&quot;background:radial-gradient(circle,#3a2a00,#111);display:flex;align-items:center;justify-content:center;font-size:50px;color:#ffb300;font-weight:900;margin:auto&quot;>S</div>'">
+<p style="color:#ffb300;letter-spacing:3px;margin:14px 0 4px;font-size:13px">DEVELOPER</p>
+<h2 style="margin:0;font-size:27px;line-height:1.35">বেলাল হোছাইন সাকিব</h2>
+<p style="color:#ffd54f;margin:8px 0 2px;font-size:17px">🛡️ সাইবার সিকিউরিটি ইন্টেলিজেন্স</p>
+<p style="color:#bbb;margin:2px 0">🎓 চুয়েট (CUET)</p>
+<p style="color:#bbb;margin:2px 0">📍 কক্সবাজার, বাংলাদেশ</p>
+<p style="margin:14px 0 4px">
+<span class="badge">💻 ডেভেলপার</span>
+<span class="badge" style="background:#1565c0">🛡️ সাইবার সিকিউরিটি</span>
+<span class="badge" style="background:#6a1b9a">🤖 AI টুলস</span>
+</p>
+<p style="color:#999;line-height:1.7">Mahi Lab and Studio এর প্রতিষ্ঠাতা ও ডেভেলপার<br>
+সাধারণ মানুষের জন্য সহজ ডিজিটাল সেবা বানানোই আমার লক্ষ্য।<br>
+Explore • Experiment • Create</p>
+</div>
+<div class="copy">© ২০২৭ <b>Mahi Lab and Studio</b><br>সর্বস্বত্ব সংরক্ষিত। অনুমতি ছাড়া কপি করা যাইবো না।<br>Developer: <b>বেলাল হোছাইন সাকিব</b> • সংস্করণ ২০২৭</div>
+</div>
+
+<div id="login" class="screen">
+<div class="head"><button class="back" onclick="go('me')">←</button><h2>🔐 গ্রাহক অ্যাকাউন্ট</h2></div>
+<div class="card" style="text-align:left">
+<p style="margin:0">🎁 <b style="color:#ffb300">৩ দিনের ফ্রি ট্রায়াল</b><br>
+<small style="color:#999">১টা মোবাইল নম্বর আর ১টা Gmail দিয়া মাত্র ১বারই পাওয়া যাইবো</small></p>
+</div>
+<input class="field" id="regName" placeholder="তোমার নাম">
+<input class="field" id="regPhone" placeholder="মোবাইল নম্বর, 01XXXXXXXXX" inputmode="tel">
+<input class="field" id="regGmail" placeholder="Gmail, যেমন sakib@gmail.com" inputmode="email">
+<input class="field" id="regPass" type="password" placeholder="শক্ত পাসওয়ার্ড বানাও">
+<p style="text-align:left;color:#999;font-size:14px;margin:4px 2px">
+পাসওয়ার্ডে লাগবো: ৮+ অক্ষর, বড় হাতের A, ছোট হাতের a, সংখ্যা 1, চিহ্ন @ # $</p>
+<button class="act" style="background:#d50000" onclick="register()">✅ রেজিস্ট্রেশন / লগইন করো</button>
+<button class="act" style="background:#555" onclick="logout()">🚪 লগআউট</button>
+<p class="msg" id="lmsg"></p>
+</div>
+
+<div id="pay" class="screen">
+<div class="head"><button class="back" onclick="go('me')">←</button><h2>💳 পেমেন্ট</h2></div>
+<div class="pack sel" onclick="pick(this,50,50)">🪙 <b>৫০ ক্রেডিট</b><br>মাত্র ৫০ টাকা</div>
+<div class="pack" onclick="pick(this,150,100)">🪙 <b>১৫০ ক্রেডিট</b> ⭐ জনপ্রিয়<br>মাত্র ১০০ টাকা</div>
+<div class="pack" onclick="pick(this,500,250)">👑 <b>৫০০ ক্রেডিট</b><br>মাত্র ২৫০ টাকা</div>
+<div class="card" style="text-align:left">
+<p>📱 <b style="color:#e2136e">বিকাশ / নগদ (পার্সোনাল)</b></p>
+<p style="font-size:22px" id="payNumber">01XXXXXXXXX</p>
+<p style="color:#999">Send Money কইরা নিচে TrxID টা দাও। এডমিন যাচাই করলেই ক্রেডিট যোগ হইবো।</p>
+</div>
+<input class="field" id="trx" placeholder="TrxID লিখো, যেমন 9HX7K2LMNP">
+<input class="field" id="payPhone" placeholder="যে নম্বর থাইকা টাকা পাঠাইছো">
+<button class="act" style="background:#e2136e" onclick="submitPay()">✅ পেমেন্ট জমা দাও</button>
+<p class="msg" id="pmsg"></p>
+</div>
+
+<div id="orders" class="screen">
+<div class="head"><button class="back" onclick="go('me')">←</button><h2>🧾 আমার পেমেন্ট</h2></div>
+<div id="orderList"></div>
+</div>
+
+<div id="admin" class="screen">
+<div class="head"><button class="back" onclick="go('me')">←</button><h2>🛡️ এডমিন প্যানেল</h2></div>
+<div class="stat">
+<div><b id="stUsers">০</b>মোট গ্রাহক</div>
+<div><b id="stOrders">০</b>মোট পেমেন্ট</div>
+<div><b id="stPending">০</b>যাচাই বাকি</div>
+<div><b id="stMoney">০</b>মোট আয় (টাকা)</div>
+</div>
+<h3 style="text-align:left">💳 পেমেন্ট যাচাই</h3><div id="adminOrders"></div>
+<h3 style="text-align:left">👥 গ্রাহক তালিকা</h3><div id="adminUsers"></div>
+<div class="menu" onclick="addNotice()">📢 নতুন আবেদন / বিজ্ঞাপন যোগ করো</div>
+<div class="menu" onclick="setTicker()">📺 উপরের চলমান লেখা বদলাও</div>
+<div class="menu" onclick="adminCredit()">🪙 নিজেরে ১০০ ক্রেডিট দাও</div>
+<div class="menu" onclick="changePayNumber()">📱 বিকাশ নম্বর বদলাও</div>
+<div class="menu" onclick="changeAdminPass()">🔑 এডমিন পাসওয়ার্ড বদলাও</div>
+</div>
+
+<div id="settings" class="screen">
+<div class="head"><button class="back" onclick="go('me')">←</button><h2>⚙️ সেটিংস</h2></div>
+<div class="menu">🌙 মোড: <b id="modeName">ডার্ক</b><button class="switch" onclick="toggleMode()">বদলাও</button></div>
+<div class="menu" onclick="changeName()">👤 আমার নাম বদলাও</div>
+<div class="menu" onclick="freeCredit()">🎁 আজকের ফ্রি ৫ ক্রেডিট নাও</div>
+<div class="menu" onclick="resetAll()">🗑️ সব হিসাব মুইছা নতুন শুরু করো</div>
+<div class="menu" onclick="alert('Mahi Lab and Studio\n© ২০২৭ সর্বস্বত্ব সংরক্ষিত\nDeveloper: বেলাল হোছাইন সাকিব\nসাইবার সিকিউরিটি ইন্টেলিজেন্স, চুয়েট\nকক্সবাজার, বাংলাদেশ\nসংস্করণ ২০২৭')">ℹ️ অ্যাপ সম্পর্কে</div>
+</div>
+
+<nav>
+<div onclick="go('home')"><b>🏠</b>Home</div>
+<div onclick="go('lab')"><b>🎨</b>ফটো ল্যাব</div>
+<div onclick="go('tools')"><b>🧰</b>সব সেবা</div>
+<div onclick="go('me')"><b>👤</b>Me</div>
+</nav>
+
+<script>
+let scanned=[],idImgs=[],filter='',selCredit=50,selPrice=50,posterImg=null;
+let edits=+localStorage.edits||0,scans=+localStorage.scans||0;
+let credits=localStorage.credits===undefined?10:+localStorage.credits;
+let users=JSON.parse(localStorage.users||'[]');
+let orders=JSON.parse(localStorage.orders||'[]');
+let notices=JSON.parse(localStorage.notices||'[]');
+if(!notices.length)notices=[
+{title:'🎓 ভর্তি বিজ্ঞপ্তি',body:'নতুন শিক্ষাবর্ষে ভর্তি চলতেছে, আসন সীমিত',date:''},
+{title:'💼 চাকরির আবেদন',body:'সরকারি চাকরির চলমান আবেদন দেখতে দরকারি লিংকে যাও',date:''},
+{title:'📢 Mahi Lab অফার',body:'১৫০ ক্রেডিট মাত্র ১০০ টাকা, পেমেন্ট পেজে যাও',date:''}];
+if(localStorage.ticker)ticker.textContent=localStorage.ticker;
+if(localStorage.mode=='light')document.body.classList.add('light');
+function bn(n){return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);}
+function save(){localStorage.users=JSON.stringify(users);localStorage.orders=JSON.stringify(orders);localStorage.credits=credits;}
+function trialLeft(){let u=users.find(x=>x.phone==localStorage.phone);if(!u)return 3;
+return Math.max(0,3-Math.floor((Date.now()-u.trialStart)/86400000));}
+function trialCheck(){if(localStorage.phone&&trialLeft()<=0&&credits<=0){
+alert('⏰ ৩ দিনের ফ্রি ট্রায়াল শেষ বন্ধু!\nচালাইতে হইলে ক্রেডিট কিনো।');go('pay');return false;}return true;}
+function refresh(){credit.textContent=bn(credits);editCount.textContent=bn(edits);scanCount.textContent=bn(scans);
+modeName.textContent=document.body.classList.contains('light')?'লাইট ☀️':'ডার্ক 🌙';
+payNumber.textContent=localStorage.payNumber||'01XXXXXXXXX';
+if(localStorage.name){userName.textContent=localStorage.name;
+let u=users.find(x=>x.phone==localStorage.phone);
+userPhone.textContent=(u?u.gmail+' • ':'')+(localStorage.phone||'');
+let t=trialLeft();
+trialInfo.innerHTML=t>0?'<span class="badge">🎁 ফ্রি ট্রায়াল বাকি '+bn(t)+' দিন</span>':
+'<span class="badge" style="background:#c62828">⏰ ফ্রি ট্রায়াল শেষ</span>';
+trialBadge.innerHTML=trialInfo.innerHTML;}}
+refresh();
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');window.scrollTo(0,0);refresh();
+if(id=='orders')showOrders();if(id=='admin')showAdmin();if(id=='notice')showNotices();}
+function showNotices(){noticeList.innerHTML=notices.map(n=>'<div class="menu"><b>'+n.title+'</b><br><small>'+n.body+
+(n.date?'<br>⏰ শেষ তারিখ: '+n.date:'')+'</small></div>').join('');}
+function addNotice(){let t=prompt('বিজ্ঞাপনের শিরোনাম লিখো');if(!t)return;
+let b=prompt('বিস্তারিত লিখো');let d=prompt('শেষ তারিখ, না থাকলে খালি রাখো');
+notices.unshift({title:t,body:b||'',date:d||''});
+localStorage.notices=JSON.stringify(notices);alert('✅ বিজ্ঞাপন যোগ হইছে বস!');}
+function setTicker(){let t=prompt('চলমান লেখাটা লিখো');
+if(t){localStorage.ticker=t;ticker.textContent=t;alert('✅ চলমান লেখা বদলাইছে');}}
+function openLink(u){window.open(u,'_blank');}
+function calcBMI(){let w=parseFloat(bmiWeight.value),f=parseFloat(bmiHeight.value);
+if(!w||!f){alert('ওজন আর উচ্চতা দাও বন্ধু');return;}
+let feet=Math.floor(f),inch=Math.round((f-feet)*10);
+let meter=(feet*12+inch)*0.0254,bmi=w/(meter*meter);
+let s=bmi<18.5?'কম ওজন, একটু বেশি খাও বন্ধু 🍚':bmi<25?'একদম ঠিক আছে, মাশাআল্লাহ ✅':
+bmi<30?'ওজন একটু বেশি, হাঁটাহাঁটি বাড়াও 🚶':'স্থূল, ডাক্তারের পরামর্শ নাও বন্ধু 🏥';
+bmiOut.style.display='block';bmiOut.textContent='⚖️ তোমার BMI: '+bn(bmi.toFixed(1))+'\n'+s;}
+function toggleMode(){document.body.classList.toggle('light');
+localStorage.mode=document.body.classList.contains('light')?'light':'dark';refresh();}
+function changeName(){let n=prompt('তোমার নাম লিখো বন্ধু');if(n){localStorage.name=n;refresh();}}
+function freeCredit(){let t=new Date().toDateString();
+if(localStorage.freeDay==t){alert('আজকের ফ্রি ক্রেডিট নেওয়া হইছে, কাল আবার 😄');return;}
+localStorage.freeDay=t;credits+=5;save();refresh();alert('🎁 ৫ ক্রেডিট পাইলা!');}
+function resetAll(){if(confirm('সব হিসাব মুইছা যাইবো, ঠিক আছে?')){localStorage.clear();location.reload();}}
+function register(){
+let n=regName.value.trim(),p=regPhone.value.trim(),
+g=regGmail.value.trim().toLowerCase(),pw=regPass.value;
+if(!n){lmsg.textContent='নামটা লিখো বন্ধু';return;}
+if(!/^01[3-9]\d{8}$/.test(p)){lmsg.textContent='মোবাইল নম্বর ঠিক না, 01 দিয়া শুরু ১১ সংখ্যা দাও';return;}
+if(!/^[a-z0-9.]+@gmail\.com$/.test(g)){lmsg.textContent='ঠিক Gmail দাও বন্ধু, শেষে @gmail.com থাকতে হইবো';return;}
+if(pw.length<8||!/[A-Z]/.test(pw)||!/[a-z]/.test(pw)||!/\d/.test(pw)||!/[^A-Za-z0-9]/.test(pw)){
+lmsg.textContent='পাসওয়ার্ড দুর্বল 😢 ৮+ অক্ষর, বড় হাতের, ছোট হাতের, সংখ্যা আর চিহ্ন দাও, যেমন Sakib@2026';return;}
+let byPhone=users.find(x=>x.phone==p),byGmail=users.find(x=>x.gmail==g);
+if(byPhone&&byPhone.gmail!=g){lmsg.textContent='🚫 এই মোবাইল নম্বর দিয়া আগেই অ্যাকাউন্ট খোলা হইছে, ১ নম্বরে ১টাই অ্যাকাউন্ট';return;}
+if(byGmail&&byGmail.phone!=p){lmsg.textContent='🚫 এই Gmail দিয়া আগেই অ্যাকাউন্ট খোলা হইছে';return;}
+let u=byPhone;
+if(u&&u.pass!=pw){lmsg.textContent='পাসওয়ার্ড মিলে নাই বন্ধু 😢';return;}
+if(!u){u={name:n,phone:p,gmail:g,pass:pw,trialStart:Date.now()};users.push(u);
+if(localStorage.trialUsed){u.trialStart=Date.now()-3*86400000;
+lmsg.textContent='⚠️ এই ফোনে আগেই ফ্রি ট্রায়াল নেওয়া হইছে, নতুন ট্রায়াল পাইবা না';}
+else{localStorage.trialUsed='1';lmsg.textContent='🎁 অভিনন্দন! ৩ দিনের ফ্রি ট্রায়াল শুরু হইলো';}}
+else lmsg.textContent='✅ স্বাগতম ফিরা আসার জন্য, '+u.name+'!';
+localStorage.name=u.name;localStorage.phone=u.phone;save();refresh();
+setTimeout(()=>go('me'),1200);}
+function logout(){localStorage.removeItem('name');localStorage.removeItem('phone');
+userName.textContent='অতিথি ব্যবহারকারী';userPhone.textContent='লগইন করলে তোমার কাজ সেভ থাকবো';
+trialInfo.innerHTML='';trialBadge.innerHTML='';lmsg.textContent='🚪 লগআউট হইছে';}
+function pick(el,c,p){document.querySelectorAll('.pack').forEach(x=>x.classList.remove('sel'));
+el.classList.add('sel');selCredit=c;selPrice=p;}
+function submitPay(){if(!trx.value.trim()||payPhone.value.trim().length<11){
+pmsg.textContent='TrxID আর তোমার নম্বরটা ঠিক কইরা দাও বন্ধু';return;}
+orders.unshift({id:Date.now(),name:localStorage.name||'অতিথি',phone:payPhone.value.trim(),
+trx:trx.value.trim(),credit:selCredit,price:selPrice,status:'যাচাই বাকি ⏳'});
+save();trx.value='';pmsg.textContent='✅ জমা হইছে! এডমিন যাচাই করলেই ক্রেডিট পাইবা';
+setTimeout(()=>go('orders'),900);}
+function orderHTML(o,admin){return '<div class="menu">🪙 '+bn(o.credit)+' ক্রেডিট • '+bn(o.price)+' টাকা<br>'+
+'<small>TrxID: '+o.trx+'<br>'+o.name+' • '+o.phone+'<br>অবস্থা: <b>'+o.status+'</b></small>'+
+(admin&&o.status.includes('বাকি')?'<br><button class="small" style="background:#2e7d32" onclick="approve('+o.id+')">✅ অনুমোদন</button>'+
+'<button class="small" style="background:#c62828" onclick="reject('+o.id+')">❌ বাতিল</button>':'')+'</div>';}
+function showOrders(){orderList.innerHTML=orders.length?orders.map(o=>orderHTML(o,false)).join(''):
+'<p style="color:#999">এখনো কোনো পেমেন্ট নাই বন্ধু</p>';}
+let taps=0,tapTimer;
+function secretTap(){taps++;clearTimeout(tapTimer);
+tapTimer=setTimeout(()=>taps=0,2000);
+if(taps>=5){taps=0;adminLogin();}}
+function adminLogin(){let p=prompt('🛡️ এডমিন পাসওয়ার্ড দাও');
+if(p==(localStorage.adminPass||'1918700885'))go('admin');
+else if(p)alert('🚫 ভুল পাসওয়ার্ড, এই জায়গা তোমার জন্য না');}
+function showAdmin(){stUsers.textContent=bn(users.length);stOrders.textContent=bn(orders.length);
+stPending.textContent=bn(orders.filter(o=>o.status.includes('বাকি')).length);
+stMoney.textContent=bn(orders.filter(o=>o.status.includes('অনুমোদিত')).reduce((a,o)=>a+o.price,0));
+adminOrders.innerHTML=orders.length?orders.map(o=>orderHTML(o,true)).join(''):'<p style="color:#999">পেমেন্ট নাই</p>';
+adminUsers.innerHTML=users.length?users.map(u=>'<div class="menu">👤 '+u.name+'<br><small>'+u.phone+'<br>'+(u.gmail||'')+
+'<br>ট্রায়াল শুরু: '+new Date(u.trialStart).toLocaleDateString('bn-BD')+'</small></div>').join(''):
+'<p style="color:#999">গ্রাহক নাই এখনো</p>';}
+function approve(id){let o=orders.find(x=>x.id==id);o.status='অনুমোদিত ✅';credits+=o.credit;save();showAdmin();refresh();
+alert('✅ অনুমোদন হইছে, '+bn(o.credit)+' ক্রেডিট যোগ হইলো');}
+function reject(id){orders.find(x=>x.id==id).status='বাতিল ❌';save();showAdmin();}
+function adminCredit(){credits+=100;save();refresh();alert('🪙 ১০০ ক্রেডিট যোগ হইলো বস!');}
+function changePayNumber(){let n=prompt('তোমার বিকাশ / নগদ নম্বর লিখো');
+if(n){localStorage.payNumber=n;refresh();alert('✅ নম্বর সেভ হইছে');}}
+function changeAdminPass(){let n=prompt('নতুন এডমিন পাসওয়ার্ড লিখো');
+if(n&&n.length>=4){localStorage.adminPass=n;alert('✅ পাসওয়ার্ড বদলাইছে, মনে রাইখো বন্ধু');}}
+function dlCanvas(id,name){let c=document.getElementById(id);
+if(c.style.display=='none'){alert('আগে বানাও বন্ধু 😄');return;}
+let a=document.createElement('a');a.download=name;a.href=c.toDataURL('image/jpeg',.95);a.click();}
+passFile.onchange=e=>{if(!e.target.files[0])return;let img=new Image();
+img.onload=()=>{let c=passCanvas,x=c.getContext('2d');
+x.fillStyle='#fff';x.fillRect(0,0,1200,800);
+for(let r=0;r<2;r++)for(let col=0;col<4;col++){
+let px=20+col*295,py=20+r*385;
+x.save();x.beginPath();x.rect(px,py,275,365);x.clip();
+let s=Math.max(275/img.width,365/img.height);
+x.drawImage(img,px+(275-img.width*s)/2,py,img.width*s,img.height*s);x.restore();
+x.strokeStyle='#bbb';x.strokeRect(px,py,275,365);}
+c.style.display='block';passMsg.textContent='✅ ৮ কপি তৈরি, প্রিন্টের জন্য ডাউনলোড করো';};
+img.src=URL.createObjectURL(e.target.files[0]);};
+posterFile.onchange=e=>{if(!e.target.files[0])return;posterImg=new Image();
+posterImg.onload=()=>makePoster();posterImg.src=URL.createObjectURL(e.target.files[0]);};
+function makePoster(){if(!posterImg){alert('আগে ছবি দাও বন্ধু 😄');return;}
+let c=posterCanvas;c.width=posterImg.width;c.height=posterImg.height;
+let x=c.getContext('2d');x.drawImage(posterImg,0,0);
+let fs=Math.round(c.width/12);x.font='bold '+fs+'px sans-serif';
+x.textAlign='center';x.lineWidth=fs/8;x.strokeStyle='#000';
+x.strokeText(posterText.value,c.width/2,c.height-fs);
+x.fillStyle='#ffd54f';x.fillText(posterText.value,c.width/2,c.height-fs);
+c.style.display='block';}
+function makeQR(){if(!qrText.value.trim()){qrMsg.textContent='কিছু লিখো বন্ধু';return;}
+qrBox.innerHTML='';qrBox.style.display='block';
+new QRCode(qrBox,{text:qrText.value.trim(),width:240,height:240});
+qrMsg.textContent='✅ QR তৈরি, স্ক্রিনশট নিয়া রাখো';}
+function drawPaper(c,title,lines){let x=c.getContext('2d');
+x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+x.fillStyle='#d50000';x.fillRect(0,0,c.width,110);
+x.fillStyle='#fff';x.font='bold 44px sans-serif';x.textAlign='center';
+x.fillText(title,c.width/2,70);
+x.fillStyle='#222';x.textAlign='left';x.font='34px sans-serif';
+lines.forEach((l,i)=>x.fillText(l,50,190+i*62));
+x.fillStyle='#999';x.font='24px sans-serif';x.textAlign='center';
+x.fillText('Mahi Lab and Studio • Developer: বেলাল হোছাইন সাকিব',c.width/2,c.height-35);
+c.style.display='block';}
+function makeInvoice(){drawPaper(invCanvas,shopName.value||'আমার দোকান',
+['ক্রেতা: '+(custName.value||'-'),'তারিখ: '+new Date().toLocaleDateString('bn-BD'),
+'------------------------------','পণ্য: '+(items.value||'-'),'','------------------------------',
+'মোট: '+bn(total.value||0)+' টাকা']);}
+function makeCV(){drawPaper(cvCanvas,cvName.value||'আমার নাম',
+['মোবাইল: '+(cvPhone.value||'-'),'শিক্ষা: '+(cvEdu.value||'-'),
+'দক্ষতা: '+(cvSkill.value||'-'),'ঠিকানা: '+(cvAddr.value||'-')]);}
+function makeVCard(){let c=vcCanvas,x=c.getContext('2d');
+let g=x.createLinearGradient(0,0,1000,560);g.addColorStop(0,'#111');g.addColorStop(1,'#3a2a00');
+x.fillStyle=g;x.fillRect(0,0,1000,560);
+x.fillStyle='#ffb300';x.font='bold 72px sans-serif';x.textAlign='left';
+x.fillText(vcName.value||'বেলাল হোছাইন সাকিব',60,200);
+x.fillStyle='#fff';x.font='42px sans-serif';
+x.fillText(vcJob.value||'Mahi Lab and Studio',60,290);
+x.fillText('📱 '+(vcPhone.value||''),60,380);
+x.fillStyle='#ffb300';x.font='28px sans-serif';
+x.fillText('Mahi Lab • Explore • Experiment • Create',60,500);
+c.style.display='block';}
+function calcAge(){if(!dob.value){alert('জন্ম তারিখ দাও বন্ধু');return;}
+let b=new Date(dob.value),n=new Date();
+let y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth(),d=n.getDate()-b.getDate();
+if(d<0){m--;d+=30;}if(m<0){y--;m+=12;}
+ageOut.style.display='block';
+ageOut.textContent='🎂 তোমার বয়স: '+bn(y)+' বছর '+bn(m)+' মাস '+bn(d)+' দিন';}
+function calcUnit(){let v=parseFloat(unitVal.value);if(isNaN(v)){alert('সংখ্যা দাও বন্ধু');return;}
+let map={shotok:[435.6,'বর্গফুট'],katha:[1.65,'শতক'],kg:[1000,'গ্রাম'],km:[1000,'মিটার'],
+inch:[2.54,'সেন্টিমিটার'],acre:[100,'শতক'],mile:[1.609,'কিলোমিটার']};
+let r=map[unitType.value];unitOut.style.display='block';
+unitOut.textContent='✅ উত্তর: '+bn((v*r[0]).toFixed(2))+' '+r[1];}
+file.onchange=e=>{if(e.target.files[0]){photo.src=URL.createObjectURL(e.target.files[0]);
+photo.style.display='block';filter='';photo.style.filter='';msg.textContent='ছবি পাইছি 👍';}};
+function setP(t){prompt.value=t;edit();}
+function edit(){if(!trialCheck())return;
+if(!photo.src){msg.textContent='আগে ছবি দাও বন্ধু 😄';return;}
+if(credits<=0){msg.textContent='ক্রেডিট শেষ 😢 পেমেন্ট পেজে যাও';return;}
+let p=prompt.value;msg.textContent='⏳ কাজ করতেছে...';
+setTimeout(()=>{filter=p.includes('সাদা')?'grayscale(1) contrast(1.2)':p.includes('কার্টুন')?'saturate(2.2) contrast(1.4)':p.includes('উষ্ণ')?'sepia(.5) saturate(1.6) brightness(1.1)':p.includes('ঠান্ডা')?'hue-rotate(25deg) saturate(1.3)':p.includes('ঝাপসা')?'blur(3px)':p.includes('উল্টা')?'invert(1)':'brightness(1.15) contrast(1.2) saturate(1.4)';
+photo.style.filter=filter;credits--;edits++;localStorage.edits=edits;save();refresh();
+msg.textContent='✅ হইছে! ক্রেডিট বাকি '+bn(credits);},700);}
+function savePhoto(){if(!photo.src){msg.textContent='আগে ছবি দাও বন্ধু 😄';return;}
+let img=new Image();img.onload=()=>{let c=document.createElement('canvas');
+c.width=img.width;c.height=img.height;let x=c.getContext('2d');
+x.filter=filter||'none';x.drawImage(img,0,0);
+let a=document.createElement('a');a.download='MahiLab-Photo.jpg';
+a.href=c.toDataURL('image/jpeg',.92);a.click();msg.textContent='✅ ডাউনলোড হইছে!';};img.src=photo.src;}
+function compress(){if(!photo.src){msg.textContent='আগে ছবি দাও বন্ধু 😄';return;}
+let img=new Image();img.onload=()=>{let c=document.createElement('canvas');
+let s=Math.min(1,800/img.width);c.width=img.width*s;c.height=img.height*s;
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+let a=document.createElement('a');a.download='MahiLab-Small.jpg';
+a.href=c.toDataURL('image/jpeg',.6);a.click();msg.textContent='✅ ছোট ছবি ডাউনলোড হইছে!';};img.src=photo.src;}
+function cleanScan(f,cb){let img=new Image();img.onload=()=>{let c=document.createElement('canvas');
+c.width=img.width;c.height=img.height;let x=c.getContext('2d');
+x.filter='grayscale(1) contrast(1.5) brightness(1.25)';x.drawImage(img,0,0);
+cb(c.toDataURL('image/jpeg',.9));};img.src=URL.createObjectURL(f);}
+docs.onchange=e=>{if(!trialCheck())return;scanned=[];pages.innerHTML='';
+[...e.target.files].forEach(f=>cleanScan(f,url=>{
+scanned.push(url);scans++;localStorage.scans=scans;refresh();
+let im=document.createElement('img');im.src=url;im.className='page';pages.appendChild(im);
+smsg.textContent='✅ '+bn(scanned.length)+' পেজ স্ক্যান হইছে';}));};
+function makePDF(){if(!scanned.length){smsg.textContent='আগে কাগজের ছবি দাও বন্ধু 😄';return;}
+const {jsPDF}=window.jspdf;let pdf=new jsPDF();
+scanned.forEach((u,i)=>{if(i)pdf.addPage();pdf.addImage(u,'JPEG',10,10,190,260);});
+pdf.save('MahiLab-Scan.pdf');smsg.textContent='✅ PDF ডাউনলোড হইছে!';}
+function idSide(input,index){input.onchange=e=>{if(!e.target.files[0])return;
+cleanScan(e.target.files[0],url=>{idImgs[index]=url;idPages.innerHTML='';
+idImgs.forEach(u=>{if(u){let im=document.createElement('img');im.src=u;im.className='page';idPages.appendChild(im);}});
+imsg.textContent='✅ '+(index?'পেছনের':'সামনের')+' পাশ পাইছি';});};}
+idSide(front,0);idSide(backImg,1);
+function idPDF(){if(!idImgs[0]&&!idImgs[1]){imsg.textContent='আগে কার্ডের ছবি দাও বন্ধু 😄';return;}
+const {jsPDF}=window.jspdf;let pdf=new jsPDF();
+if(idImgs[0])pdf.addImage(idImgs[0],'JPEG',15,20,180,110);
+if(idImgs[1])pdf.addImage(idImgs[1],'JPEG',15,145,180,110);
+pdf.save('MahiLab-IDCard.pdf');imsg.textContent='✅ ID কার্ডের PDF হইছে!';}
+function solve(){let q=math.value.trim();answer.style.display='block';
+let m=q.match(/([\d.]+)\s*এর বর্গমূল/);
+try{if(m){answer.textContent='✅ উত্তর: '+Math.sqrt(+m[1]);return;}
+let expr=q.replace(/×/g,'*').replace(/÷/g,'/').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+if(!/^[\d+\-*/(). %]+$/.test(expr))throw 0;
+answer.textContent='✅ উত্তর: '+Function('return '+expr)();}
+catch(e){answer.textContent='বুঝলাম না বন্ধু 😢 এমন কইরা লিখো: 25*4+10';}}
+ocrFile.onchange=async e=>{let f=e.target.files[0];if(!f)return;
+ocr.style.display='block';ocr.textContent='⏳ লেখা পড়তেছি...';
+try{let r=await Tesseract.recognize(f,'ben+eng');
+ocr.textContent=r.data.text||'লেখা পাইলাম না 😢 পরিষ্কার ছবি দাও';}
+catch(err){ocr.textContent='ইন্টারনেট লাগবো বন্ধু';}};
+</script>
+</body>
+</html>
